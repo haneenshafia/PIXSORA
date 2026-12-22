@@ -10,9 +10,12 @@ from concurrent.futures import ProcessPoolExecutor
 from image_processing import apply_serial, apply_parallel, calculate_metrics
 from PIL import Image, ImageOps
 
+PARALLEL_PROCESSES = 2
+
 @st.cache_resource
-def get_process_pool(process_count):
-    return ProcessPoolExecutor(max_workers=process_count)
+def get_process_pool():
+    """Keep one two-worker pool per Streamlit server process."""
+    return ProcessPoolExecutor(max_workers=PARALLEL_PROCESSES)
 
 st.set_page_config(
     page_title="PIXORA",
@@ -170,7 +173,7 @@ if st.session_state.screen == "home":
         st.markdown("#### What this application does")
         st.markdown(
             "- Provides four image effects, background removal, and an ICO converter.\n"
-            "- Compares one process with 2 or 4 parallel processes for supported effects.\n"
+            "- Compares one serial process with exactly 2 parallel processes for supported effects.\n"
             "- Displays processed images and performance measurements."
         )
         if st.button("Start Processing  →", use_container_width=True):
@@ -179,7 +182,7 @@ if st.session_state.screen == "home":
         
         st.markdown("### Project overview")
         st.metric("Processing methods", "Serial & Parallel")
-        st.metric("Parallel options", "2 or 4 Processes")
+        st.metric("Parallel workers", "2 Processes")
         st.metric("Performance measures", "Time · Speedup · Efficiency")
         st.markdown("</div>", unsafe_allow_html=True)
 
@@ -224,15 +227,10 @@ elif st.session_state.screen == "input":
                 if effect_label in ("Remove Background", "Image to ICO Converter"):
                     process_count = None
                     if effect_label == "Image to ICO Converter":
-                        
                         st.info("Personal tool: convert your image into a Windows .ico icon.")
                 else:
-                    process_count = st.radio(
-                        "Number of parallel processes",
-                        [2, 4],
-                        horizontal=True,
-                        format_func=lambda n: f"{n} Processes",
-                    )
+                    process_count = PARALLEL_PROCESSES
+                    st.info("Parallel processing is fixed at 2 processes.")
 
             brightness = 1.35
             if effect_label == "Brightness":
@@ -320,7 +318,7 @@ elif st.session_state.screen == "input":
                             with st.spinner("Preparing workers and running serial and parallel processing..."):
                                 # Reuse worker processes between Streamlit reruns.
                                 # Pool startup is intentionally outside the timed interval.
-                                process_pool = get_process_pool(process_count)
+                                process_pool = get_process_pool()
                                 t0 = time.perf_counter()
                                 serial_image = apply_serial(
                                     original, effect_map[effect_label], brightness

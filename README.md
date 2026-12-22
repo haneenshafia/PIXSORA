@@ -4,7 +4,7 @@ Browser-based Python application built with Streamlit.
 
 ## User flow
 1. Home page: click **Start Processing**.
-2. Image & Settings page: upload an image, select an effect and choose 2 or 4 processes.
+2. Image & Settings page: upload an image, select an effect; parallel processing always uses exactly 2 processes.
 3. Results page: view Serial and Parallel outputs, execution times, Speedup, Efficiency and chart.
 
 There is no sidebar navigation. Each page leads directly to the next.
@@ -25,8 +25,8 @@ Open the local browser address Streamlit displays (usually http://localhost:8501
 - Remove Background (Serial utility)
 - Image to ICO Converter with selectable 16, 32, 48, 64, 128, and 256 px sizes
 - Serial processing
-- Parallel processing with 2 or 4 processes
+- Parallel processing with exactly 2 processes
 - Execution time, Speedup, Efficiency and comparison chart
 - Download processed images and generated ICO icons
 
-The app runs locally in the browser; it is not published online yet.
+The app can be deployed to Streamlit Community Cloud.

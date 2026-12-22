@@ -78,8 +78,8 @@ def _make_ranges(length, count):
 
 
 def apply_parallel(image, effect, brightness=1.35, processes=2, executor=None):
-    if processes not in (2, 4):
-        raise ValueError("Process count must be 2 or 4")
+    if processes != 2:
+        raise ValueError("Pixora uses exactly 2 parallel processes.")
 
     arr = np.asarray(image.convert("RGB"), dtype=np.uint8)
     height = arr.shape[0]
